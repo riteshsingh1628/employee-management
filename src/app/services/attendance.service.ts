@@ -8,7 +8,7 @@ import { Observable } from 'rxjs';
 export class AttendanceService {
 
   private apiUrl =
-    'http://localhost:5000/api/attendance';
+    'https://employee-management-vl1e.onrender.com/api/attendance';
 
 
   constructor(
@@ -16,6 +16,7 @@ export class AttendanceService {
   ) {}
 
 
+  // GET ALL ATTENDANCE
   getAttendance(): Observable<any[]> {
 
     return this.http.get<any[]>(
@@ -25,6 +26,7 @@ export class AttendanceService {
   }
 
 
+  // ADD ATTENDANCE
   addAttendance(
     data: any
   ): Observable<any> {
@@ -37,6 +39,7 @@ export class AttendanceService {
   }
 
 
+  // UPDATE ATTENDANCE
   updateAttendance(
     id: string,
     data: any
@@ -50,6 +53,7 @@ export class AttendanceService {
   }
 
 
+  // DELETE ATTENDANCE
   deleteAttendance(
     id: string
   ): Observable<any> {

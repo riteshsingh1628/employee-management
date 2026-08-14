@@ -7,11 +7,14 @@ import { Observable } from 'rxjs';
 })
 export class LeaveService {
 
-  private apiUrl = 'http://localhost:5000/api/leaves';
+  private apiUrl =
+    'https://employee-management-vl1e.onrender.com/api/leaves';
+
 
   constructor(
     private http: HttpClient
   ) {}
+
 
   // =====================================
   // GET ALL LEAVES
@@ -30,7 +33,9 @@ export class LeaveService {
   // ADD LEAVE
   // =====================================
 
-  addLeave(leave: any): Observable<any> {
+  addLeave(
+    leave: any
+  ): Observable<any> {
 
     return this.http.post<any>(
       this.apiUrl,

@@ -8,12 +8,15 @@ import { Observable } from 'rxjs';
 export class EmployeeService {
 
   private apiUrl =
-    'http://localhost:5000/api/employees';
+    'https://employee-management-vl1e.onrender.com/api/employees';
+
 
   constructor(
     private http: HttpClient
   ) {}
 
+
+  // GET ALL EMPLOYEES
   getEmployees(): Observable<any[]> {
 
     return this.http.get<any[]>(
@@ -22,7 +25,11 @@ export class EmployeeService {
 
   }
 
-  addEmployee(employee: any): Observable<any> {
+
+  // ADD EMPLOYEE
+  addEmployee(
+    employee: any
+  ): Observable<any> {
 
     return this.http.post<any>(
       this.apiUrl,
@@ -31,6 +38,8 @@ export class EmployeeService {
 
   }
 
+
+  // UPDATE EMPLOYEE
   updateEmployee(
     id: string,
     employee: any
@@ -43,6 +52,8 @@ export class EmployeeService {
 
   }
 
+
+  // DELETE EMPLOYEE
   deleteEmployee(
     id: string
   ): Observable<any> {
