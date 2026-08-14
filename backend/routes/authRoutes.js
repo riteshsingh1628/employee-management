@@ -8,6 +8,28 @@ const router = express.Router();
 
 
 // =====================================
+// AUTH ROUTES LOADED
+// =====================================
+
+console.log('AUTH ROUTES LOADED');
+
+
+// =====================================
+// AUTH TEST ROUTE
+// =====================================
+
+router.get('/test', (req, res) => {
+
+  res.status(200).json({
+
+    message: 'AUTH ROUTE IS WORKING'
+
+  });
+
+});
+
+
+// =====================================
 // SIGNUP
 // =====================================
 
@@ -22,7 +44,10 @@ router.post('/signup', async (req, res) => {
     } = req.body;
 
 
+    // =====================================
     // VALIDATION
+    // =====================================
+
     if (
       !name ||
       !email ||
@@ -30,7 +55,9 @@ router.post('/signup', async (req, res) => {
     ) {
 
       return res.status(400).json({
+
         message: 'All fields are required'
+
       });
 
     }
@@ -39,32 +66,42 @@ router.post('/signup', async (req, res) => {
     if (password.length < 6) {
 
       return res.status(400).json({
+
         message:
           'Password must be at least 6 characters'
+
       });
 
     }
 
 
+    // =====================================
     // CHECK EXISTING USER
+    // =====================================
 
     const existingUser =
       await User.findOne({
-        email: email.toLowerCase()
+
+        email: email.toLowerCase().trim()
+
       });
 
 
     if (existingUser) {
 
       return res.status(409).json({
+
         message:
           'Email is already registered'
+
       });
 
     }
 
 
+    // =====================================
     // HASH PASSWORD
+    // =====================================
 
     const hashedPassword =
       await bcrypt.hash(
@@ -73,7 +110,9 @@ router.post('/signup', async (req, res) => {
       );
 
 
+    // =====================================
     // CREATE USER
+    // =====================================
 
     const user =
       await User.create({
@@ -87,6 +126,10 @@ router.post('/signup', async (req, res) => {
 
       });
 
+
+    // =====================================
+    // SIGNUP RESPONSE
+    // =====================================
 
     res.status(201).json({
 
@@ -139,7 +182,9 @@ router.post('/login', async (req, res) => {
     } = req.body;
 
 
+    // =====================================
     // VALIDATION
+    // =====================================
 
     if (
       !email ||
@@ -156,7 +201,9 @@ router.post('/login', async (req, res) => {
     }
 
 
+    // =====================================
     // FIND USER
+    // =====================================
 
     const user =
       await User.findOne({
@@ -179,7 +226,9 @@ router.post('/login', async (req, res) => {
     }
 
 
+    // =====================================
     // CHECK PASSWORD
+    // =====================================
 
     const passwordMatch =
       await bcrypt.compare(
@@ -200,7 +249,9 @@ router.post('/login', async (req, res) => {
     }
 
 
-    // CREATE TOKEN
+    // =====================================
+    // CREATE JWT TOKEN
+    // =====================================
 
     const token =
       jwt.sign(
@@ -220,7 +271,11 @@ router.post('/login', async (req, res) => {
       );
 
 
-    res.json({
+    // =====================================
+    // LOGIN RESPONSE
+    // =====================================
+
+    res.status(200).json({
 
       message:
         'Login successful',
@@ -257,7 +312,10 @@ router.post('/login', async (req, res) => {
   }
 
 });
-console.log('AUTH ROUTES LOADED');
 
+
+// =====================================
+// EXPORT ROUTER
+// =====================================
 
 module.exports = router;
