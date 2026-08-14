@@ -8,7 +8,7 @@ import { Observable } from 'rxjs';
 export class EmployeeService {
 
   private apiUrl =
-    'https://employee-management-vl1e.onrender.com/api/employees';
+  'https://employee-management-vlte.onrender.com/api/auth';
 
 
   constructor(

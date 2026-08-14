@@ -12,8 +12,7 @@ export class AuthService {
   // ================================
 
   private apiUrl =
-    'https://employee-management-vl1e.onrender.com/api/auth';
-
+  'https://employee-management-vlte.onrender.com/api/auth';
 
   constructor(
     private http: HttpClient
