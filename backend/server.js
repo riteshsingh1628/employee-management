@@ -9,13 +9,11 @@ const leaveRoutes = require('./routes/leaveRoutes');
 const departmentRoutes = require('./routes/departmentRoutes');
 const authRoutes = require('./routes/authRoutes');
 
-
 // =====================================
 // LOAD ENVIRONMENT VARIABLES
 // =====================================
 
 dotenv.config();
-
 
 // =====================================
 // CREATE APP
@@ -23,68 +21,39 @@ dotenv.config();
 
 const app = express();
 
-
 // =====================================
 // MIDDLEWARE
 // =====================================
 
-app.use(cors());
+app.use(
+  cors({
+    origin: true,
+    credentials: true
+  })
+);
 
 app.use(express.json());
 
-
 // =====================================
-// TEST ROUTE
+// ROOT TEST ROUTE
 // =====================================
 
 app.get('/', (req, res) => {
-
-  res.json({
+  res.status(200).json({
     message: 'Employee Management Backend is running!'
   });
-
 });
 
-
 // =====================================
-// EMPLOYEE API
+// AUTH TEST ROUTE
 // =====================================
+// Keep this BEFORE authRoutes
 
-app.use(
-  '/api/employees',
-  employeeRoutes
-);
-
-
-// =====================================
-// ATTENDANCE API
-// =====================================
-
-app.use(
-  '/api/attendance',
-  attendanceRoutes
-);
-
-
-// =====================================
-// LEAVE API
-// =====================================
-
-app.use(
-  '/api/leaves',
-  leaveRoutes
-);
-
-
-// =====================================
-// DEPARTMENT API
-// =====================================
-
-app.use(
-  '/api/departments',
-  departmentRoutes
-);
-
+app.get('/api/auth/test', (req, res) => {
+  res.status(200).json({
+    message: 'AUTH ROUTE IS WORKING'
+  });
+});
 
 // =====================================
 // AUTH API
@@ -95,36 +64,52 @@ app.use(
   authRoutes
 );
 
+// =====================================
+// EMPLOYEE API
+// =====================================
+
+app.use(
+  '/api/employees',
+  employeeRoutes
+);
 
 // =====================================
-// AUTH TEST ROUTE
+// ATTENDANCE API
 // =====================================
 
-app.get('/api/auth/test', (req, res) => {
+app.use(
+  '/api/attendance',
+  attendanceRoutes
+);
 
-  res.json({
-    message: 'AUTH ROUTE IS WORKING'
-  });
+// =====================================
+// LEAVE API
+// =====================================
 
-});
+app.use(
+  '/api/leaves',
+  leaveRoutes
+);
 
+// =====================================
+// DEPARTMENT API
+// =====================================
+
+app.use(
+  '/api/departments',
+  departmentRoutes
+);
 
 // =====================================
 // 404 HANDLER
 // =====================================
 
 app.use((req, res) => {
-
   res.status(404).json({
-
     message: 'API route not found',
-
     path: req.originalUrl
-
   });
-
 });
-
 
 // =====================================
 // PORT
@@ -132,15 +117,14 @@ app.use((req, res) => {
 
 const PORT = process.env.PORT || 5000;
 
-
 // =====================================
 // START SERVER
 // =====================================
 
 async function startServer() {
-
   try {
 
+    // Connect MongoDB
     await mongoose.connect(
       process.env.MONGO_URI
     );
@@ -149,11 +133,7 @@ async function startServer() {
       'MongoDB Atlas connected successfully'
     );
 
-
-    // =====================================
-    // RENDER / PRODUCTION SERVER
-    // =====================================
-
+    // Start server
     app.listen(
       PORT,
       '0.0.0.0',
@@ -174,11 +154,8 @@ async function startServer() {
     );
 
     process.exit(1);
-
   }
-
 }
-
 
 // =====================================
 // START APPLICATION
