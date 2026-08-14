@@ -8,7 +8,7 @@ import { Observable } from 'rxjs';
 export class EmployeeService {
 
   private apiUrl =
-  'https://employee-management-vlte.onrender.com/api/auth';
+    'https://employee-management-vlte.onrender.com/api/employees';
 
 
   constructor(
@@ -16,7 +16,10 @@ export class EmployeeService {
   ) {}
 
 
+  // =====================================
   // GET ALL EMPLOYEES
+  // =====================================
+
   getEmployees(): Observable<any[]> {
 
     return this.http.get<any[]>(
@@ -26,7 +29,10 @@ export class EmployeeService {
   }
 
 
+  // =====================================
   // ADD EMPLOYEE
+  // =====================================
+
   addEmployee(
     employee: any
   ): Observable<any> {
@@ -39,7 +45,10 @@ export class EmployeeService {
   }
 
 
+  // =====================================
   // UPDATE EMPLOYEE
+  // =====================================
+
   updateEmployee(
     id: string,
     employee: any
@@ -53,7 +62,10 @@ export class EmployeeService {
   }
 
 
+  // =====================================
   // DELETE EMPLOYEE
+  // =====================================
+
   deleteEmployee(
     id: string
   ): Observable<any> {

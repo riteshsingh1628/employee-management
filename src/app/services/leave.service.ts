@@ -8,7 +8,8 @@ import { Observable } from 'rxjs';
 export class LeaveService {
 
   private apiUrl =
-  'https://employee-management-vlte.onrender.com/api/auth';
+    'https://employee-management-vlte.onrender.com/api/leaves';
+
 
   constructor(
     private http: HttpClient
