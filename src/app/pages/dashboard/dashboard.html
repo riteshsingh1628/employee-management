@@ -1,0 +1,224 @@
+<div class="dashboard">
+  <!-- ===================================== -->
+  <!-- HEADER -->
+  <!-- ===================================== -->
+
+  <header class="header">
+    <div class="brand">
+      <div class="brand-icon">EMS</div>
+
+      <div>
+        <h1>Employee Management System</h1>
+        <span>Admin Portal</span>
+      </div>
+    </div>
+
+    <button class="logout-btn" (click)="logout()">Logout</button>
+  </header>
+
+  <!-- ===================================== -->
+  <!-- MAIN CONTENT -->
+  <!-- ===================================== -->
+
+  <main class="content">
+    <div class="page-heading">
+      <div>
+        <h2>Dashboard</h2>
+
+        <p class="welcome">Welcome back! Here's an overview of your organization.</p>
+      </div>
+    </div>
+
+    <!-- ===================================== -->
+    <!-- DASHBOARD CARDS -->
+    <!-- ===================================== -->
+
+    <div class="cards">
+      <!-- EMPLOYEES -->
+
+      <div class="card employee-card clickable" (click)="openEmployees()">
+        <div class="card-top">
+          <div class="card-icon employee-icon">👥</div>
+
+          <span class="view-text"> View → </span>
+        </div>
+
+        <h3>Total Employees</h3>
+
+        <p>
+          {{ totalEmployees }}
+        </p>
+
+        <span class="card-description"> Registered employees </span>
+      </div>
+
+      <!-- ATTENDANCE -->
+
+      <div class="card attendance-card clickable" (click)="openAttendance()">
+        <div class="card-top">
+          <div class="card-icon attendance-icon">✓</div>
+
+          <span class="view-text"> View → </span>
+        </div>
+
+        <h3>Today's Attendance</h3>
+
+        <p>{{ attendancePercentage }}%</p>
+
+        <span class="card-description"> Overall attendance rate </span>
+      </div>
+
+      <!-- LEAVE REQUESTS -->
+
+      <div class="card leave-card clickable" (click)="openLeaves()">
+        <div class="card-top">
+          <div class="card-icon leave-icon">◷</div>
+
+          <span class="view-text"> View → </span>
+        </div>
+
+        <h3>Leave Requests</h3>
+
+        <p>
+          {{ pendingLeaves }}
+        </p>
+
+        <span class="card-description"> Pending requests </span>
+      </div>
+
+      <!-- DEPARTMENTS -->
+
+      <div class="card department-card clickable" (click)="openDepartments()">
+        <div class="card-top">
+          <div class="card-icon department-icon">▦</div>
+
+          <span class="view-text"> View → </span>
+        </div>
+
+        <h3>Departments</h3>
+
+        <p>
+          {{ totalDepartments }}
+        </p>
+
+        <span class="card-description"> Active departments </span>
+      </div>
+    </div>
+
+    <!-- ===================================== -->
+    <!-- LOWER SECTION -->
+    <!-- ===================================== -->
+
+    <div class="dashboard-bottom">
+      <!-- ATTENDANCE SUMMARY -->
+
+      <div class="attendance-summary">
+        <div class="section-heading">
+          <div>
+            <h3>Today's Attendance</h3>
+
+            <p>Employee attendance overview</p>
+          </div>
+
+          <button class="section-link" (click)="openAttendance()">View Details</button>
+        </div>
+
+        <div class="summary-items">
+          <!-- PRESENT -->
+
+          <div class="summary-item present-summary">
+            <div class="summary-dot"></div>
+
+            <div>
+              <strong>
+                {{ presentToday }}
+              </strong>
+
+              <span> Present </span>
+            </div>
+          </div>
+
+          <!-- ABSENT -->
+
+          <div class="summary-item absent-summary">
+            <div class="summary-dot"></div>
+
+            <div>
+              <strong>
+                {{ absentToday }}
+              </strong>
+
+              <span> Absent </span>
+            </div>
+          </div>
+
+          <!-- LEAVE -->
+
+          <div class="summary-item leave-summary">
+            <div class="summary-dot"></div>
+
+            <div>
+              <strong>
+                {{ leaveToday }}
+              </strong>
+
+              <span> On Leave </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================================== -->
+      <!-- QUICK ACTIONS -->
+      <!-- ===================================== -->
+
+      <div class="quick-actions">
+        <div class="section-heading">
+          <div>
+            <h3>Quick Actions</h3>
+
+            <p>Common management tasks</p>
+          </div>
+        </div>
+
+        <div class="quick-buttons">
+          <button class="quick-btn" (click)="openEmployees()">
+            <span class="quick-icon"> 👥 </span>
+
+            <span>
+              <strong>Employees</strong>
+              <small>Manage employees</small>
+            </span>
+          </button>
+
+          <button class="quick-btn" (click)="openAttendance()">
+            <span class="quick-icon"> ✓ </span>
+
+            <span>
+              <strong>Attendance</strong>
+              <small>Mark attendance</small>
+            </span>
+          </button>
+
+          <button class="quick-btn" (click)="openLeaves()">
+            <span class="quick-icon"> ◷ </span>
+
+            <span>
+              <strong>Leaves</strong>
+              <small>Manage requests</small>
+            </span>
+          </button>
+
+          <button class="quick-btn" (click)="openDepartments()">
+            <span class="quick-icon"> ▦ </span>
+
+            <span>
+              <strong>Departments</strong>
+              <small>Manage departments</small>
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>

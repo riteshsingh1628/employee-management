@@ -1,0 +1,469 @@
+<div class="leaves-page">
+  <!-- ===================================== -->
+  <!-- HEADER -->
+  <!-- ===================================== -->
+
+  <header class="header">
+    <div class="brand">
+      <div class="brand-icon">EMS</div>
+
+      <div>
+        <h1>Employee Management System</h1>
+        <span>Leave Administration</span>
+      </div>
+    </div>
+
+    <button class="back-btn" type="button" (click)="goBack()">← Back to Dashboard</button>
+  </header>
+
+  <!-- ===================================== -->
+  <!-- MAIN CONTENT -->
+  <!-- ===================================== -->
+
+  <main class="content">
+    <!-- ===================================== -->
+    <!-- TITLE -->
+    <!-- ===================================== -->
+
+    <div class="title-section">
+      <div>
+        <div class="page-label">LEAVE MANAGEMENT</div>
+
+        <h2>Leave Requests</h2>
+
+        <p>Manage employee leave applications and approvals.</p>
+      </div>
+
+      <button class="add-btn" type="button" (click)="openForm()">
+        <span>+</span>
+        Apply Leave
+      </button>
+    </div>
+
+    <!-- ===================================== -->
+    <!-- SUMMARY -->
+    <!-- ===================================== -->
+
+    <div class="summary">
+      <!-- TOTAL -->
+
+      <div class="summary-card total-card">
+        <div class="summary-top">
+          <div class="summary-icon total-icon">#</div>
+
+          <span> Total Requests </span>
+        </div>
+
+        <strong>
+          {{ leaves.length }}
+        </strong>
+
+        <small> Leave applications </small>
+      </div>
+
+      <!-- PENDING -->
+
+      <div class="summary-card pending-card">
+        <div class="summary-top">
+          <div class="summary-icon pending-icon">◷</div>
+
+          <span> Pending </span>
+        </div>
+
+        <strong>
+          {{ leaves.filter((item) => item.status === 'Pending').length }}
+        </strong>
+
+        <small> Awaiting approval </small>
+      </div>
+
+      <!-- APPROVED -->
+
+      <div class="summary-card approved-card">
+        <div class="summary-top">
+          <div class="summary-icon approved-icon">✓</div>
+
+          <span> Approved </span>
+        </div>
+
+        <strong>
+          {{ leaves.filter((item) => item.status === 'Approved').length }}
+        </strong>
+
+        <small> Approved requests </small>
+      </div>
+
+      <!-- REJECTED -->
+
+      <div class="summary-card rejected-card">
+        <div class="summary-top">
+          <div class="summary-icon rejected-icon">!</div>
+
+          <span> Rejected </span>
+        </div>
+
+        <strong>
+          {{ leaves.filter((item) => item.status === 'Rejected').length }}
+        </strong>
+
+        <small> Rejected requests </small>
+      </div>
+    </div>
+
+    <!-- ===================================== -->
+    <!-- SEARCH / FILTER -->
+    <!-- ===================================== -->
+
+    <div class="filter-card">
+      <!-- SEARCH -->
+
+      <div class="filter-group search-group">
+        <label> Search Leave </label>
+
+        <div class="input-wrapper">
+          <span class="input-icon"> ⌕ </span>
+
+          <input
+            type="text"
+            [(ngModel)]="searchText"
+            placeholder="Search employee or leave type..."
+          />
+        </div>
+      </div>
+
+      <!-- STATUS -->
+
+      <div class="filter-group status-filter">
+        <label> Filter by Status </label>
+
+        <select [(ngModel)]="selectedStatus">
+          <option value="All">All Status</option>
+
+          <option value="Pending">Pending</option>
+
+          <option value="Approved">Approved</option>
+
+          <option value="Rejected">Rejected</option>
+        </select>
+      </div>
+
+      <!-- CLEAR -->
+
+      <button class="clear-btn" type="button" (click)="clearFilters()">Clear Filters</button>
+    </div>
+
+    <!-- ===================================== -->
+    <!-- LOADING -->
+    <!-- ===================================== -->
+
+    @if (loading) {
+      <div class="loading">
+        <div class="loading-spinner"></div>
+
+        <span> Processing leave request... </span>
+      </div>
+    }
+
+    <!-- ===================================== -->
+    <!-- LEAVE FORM -->
+    <!-- ===================================== -->
+
+    @if (showForm) {
+      <div class="form-card">
+        <!-- FORM HEADER -->
+
+        <div class="form-header">
+          <div>
+            <span class="form-label"> LEAVE APPLICATION </span>
+
+            <h3>
+              {{ editingId === null ? 'Apply for Leave' : 'Edit Leave Request' }}
+            </h3>
+          </div>
+
+          <button type="button" class="close-form" (click)="cancelForm()" [disabled]="loading">
+            ×
+          </button>
+        </div>
+
+        <form [formGroup]="leaveForm" (ngSubmit)="saveLeave()">
+          <!-- ================================= -->
+          <!-- EMPLOYEE + LEAVE TYPE -->
+          <!-- ================================= -->
+
+          <div class="form-row">
+            <!-- EMPLOYEE -->
+
+            <div class="form-group">
+              <label> Employee </label>
+
+              <select formControlName="employee">
+                <option value="">Select Employee</option>
+
+                @for (employee of employees; track employee._id) {
+                  <option [value]="employee._id">
+                    {{ employee.name }}
+                  </option>
+                }
+              </select>
+
+              @if (leaveForm.get('employee')?.touched && leaveForm.get('employee')?.invalid) {
+                <small class="error"> Please select an employee. </small>
+              }
+            </div>
+
+            <!-- LEAVE TYPE -->
+
+            <div class="form-group">
+              <label> Leave Type </label>
+
+              <select formControlName="leaveType">
+                <option value="">Select Leave Type</option>
+
+                <option value="Casual Leave">Casual Leave</option>
+
+                <option value="Sick Leave">Sick Leave</option>
+
+                <option value="Annual Leave">Annual Leave</option>
+
+                <option value="Emergency Leave">Emergency Leave</option>
+
+                <option value="Maternity Leave">Maternity Leave</option>
+
+                <option value="Other">Other</option>
+              </select>
+
+              @if (leaveForm.get('leaveType')?.touched && leaveForm.get('leaveType')?.invalid) {
+                <small class="error"> Please select leave type. </small>
+              }
+            </div>
+          </div>
+
+          <!-- ================================= -->
+          <!-- DATES -->
+          <!-- ================================= -->
+
+          <div class="form-row">
+            <!-- FROM -->
+
+            <div class="form-group">
+              <label> From Date </label>
+
+              <input type="date" formControlName="fromDate" />
+
+              @if (leaveForm.get('fromDate')?.touched && leaveForm.get('fromDate')?.invalid) {
+                <small class="error"> From date is required. </small>
+              }
+            </div>
+
+            <!-- TO -->
+
+            <div class="form-group">
+              <label> To Date </label>
+
+              <input type="date" formControlName="toDate" />
+
+              @if (leaveForm.get('toDate')?.touched && leaveForm.get('toDate')?.invalid) {
+                <small class="error"> To date is required. </small>
+              }
+            </div>
+          </div>
+
+          <!-- ================================= -->
+          <!-- REASON -->
+          <!-- ================================= -->
+
+          <div class="form-group">
+            <label> Reason </label>
+
+            <textarea
+              formControlName="reason"
+              rows="4"
+              placeholder="Enter reason for leave..."
+            ></textarea>
+
+            @if (leaveForm.get('reason')?.touched && leaveForm.get('reason')?.invalid) {
+              <small class="error"> Reason is required. </small>
+            }
+          </div>
+
+          <!-- ================================= -->
+          <!-- BUTTONS -->
+          <!-- ================================= -->
+
+          <div class="form-buttons">
+            <button type="submit" class="save-btn" [disabled]="loading">
+              @if (loading) {
+                Saving...
+              } @else {
+                {{ editingId === null ? 'Submit Leave' : 'Update Leave' }}
+              }
+            </button>
+
+            <button type="button" class="cancel-btn" (click)="cancelForm()" [disabled]="loading">
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    }
+
+    <!-- ===================================== -->
+    <!-- TABLE -->
+    <!-- ===================================== -->
+
+    <div class="table-container">
+      <!-- TABLE HEADER -->
+
+      <div class="table-header">
+        <div>
+          <h3>Leave Requests</h3>
+
+          <p>
+            {{ filteredLeaves.length }}
+            request(s) found
+          </p>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+
+              <th>Employee</th>
+
+              <th>Leave Type</th>
+
+              <th>From</th>
+
+              <th>To</th>
+
+              <th>Reason</th>
+
+              <th>Status</th>
+
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (leave of filteredLeaves; track leave._id) {
+              <tr>
+                <!-- ID -->
+
+                <td>
+                  <span class="record-id"> #{{ leave._id }} </span>
+                </td>
+
+                <!-- EMPLOYEE -->
+
+                <td>
+                  <div class="employee-info">
+                    <div class="avatar">
+                      {{ leave.employeeName ? leave.employeeName.charAt(0).toUpperCase() : '?' }}
+                    </div>
+
+                    <div>
+                      <strong>
+                        {{ leave.employeeName }}
+                      </strong>
+
+                      <small> Employee </small>
+                    </div>
+                  </div>
+                </td>
+
+                <!-- LEAVE TYPE -->
+
+                <td>
+                  <span class="leave-type">
+                    {{ leave.leaveType }}
+                  </span>
+                </td>
+
+                <!-- FROM -->
+
+                <td>
+                  <span class="date-text">
+                    {{ leave.startDate }}
+                  </span>
+                </td>
+
+                <!-- TO -->
+
+                <td>
+                  <span class="date-text">
+                    {{ leave.endDate }}
+                  </span>
+                </td>
+
+                <!-- REASON -->
+
+                <td>
+                  <span class="reason-text">
+                    {{ leave.reason }}
+                  </span>
+                </td>
+
+                <!-- STATUS -->
+
+                <td>
+                  <span
+                    class="status"
+                    [class.pending]="leave.status === 'Pending'"
+                    [class.approved]="leave.status === 'Approved'"
+                    [class.rejected]="leave.status === 'Rejected'"
+                  >
+                    <span class="status-dot"></span>
+
+                    {{ leave.status }}
+                  </span>
+                </td>
+
+                <!-- ACTIONS -->
+
+                <td>
+                  <div class="actions">
+                    @if (leave.status === 'Pending') {
+                      <button class="approve-btn" type="button" (click)="approveLeave(leave._id)">
+                        Approve
+                      </button>
+
+                      <button class="reject-btn" type="button" (click)="rejectLeave(leave._id)">
+                        Reject
+                      </button>
+                    }
+
+                    <button class="edit-btn" type="button" (click)="editLeave(leave)">Edit</button>
+
+                    <button class="delete-btn" type="button" (click)="deleteLeave(leave._id)">
+                      Delete
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+
+            <!-- NO DATA -->
+
+            @if (filteredLeaves.length === 0 && !loading) {
+              <tr>
+                <td colspan="8" class="no-data">
+                  <div class="empty-state">
+                    <div class="empty-icon">◷</div>
+
+                    <strong> No leave requests found </strong>
+
+                    <span> Try changing your search or status filter. </span>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>

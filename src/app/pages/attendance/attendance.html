@@ -1,0 +1,355 @@
+<div class="attendance-page">
+  <!-- ===================================== -->
+  <!-- HEADER -->
+  <!-- ===================================== -->
+
+  <header class="header">
+    <div class="brand">
+      <div class="brand-icon">EMS</div>
+
+      <div>
+        <h1>Employee Management System</h1>
+        <span>Attendance Administration</span>
+      </div>
+    </div>
+
+    <button class="back-btn" (click)="goBack()">← Back to Dashboard</button>
+  </header>
+
+  <!-- ===================================== -->
+  <!-- MAIN CONTENT -->
+  <!-- ===================================== -->
+
+  <main class="content">
+    <!-- ===================================== -->
+    <!-- TITLE -->
+    <!-- ===================================== -->
+
+    <div class="title-section">
+      <div>
+        <div class="page-label">ATTENDANCE MANAGEMENT</div>
+
+        <h2>Attendance</h2>
+
+        <p>Track and manage employee attendance records.</p>
+      </div>
+
+      <button class="add-btn" (click)="openForm()">
+        <span>+</span>
+        Mark Attendance
+      </button>
+    </div>
+
+    <!-- ===================================== -->
+    <!-- SUMMARY CARDS -->
+    <!-- ===================================== -->
+
+    <div class="summary">
+      <!-- TOTAL -->
+
+      <div class="summary-card total-card">
+        <div class="summary-top">
+          <div class="summary-icon total-icon">#</div>
+
+          <span> Total </span>
+        </div>
+
+        <strong>
+          {{ attendance.length }}
+        </strong>
+
+        <small> Attendance records </small>
+      </div>
+
+      <!-- PRESENT -->
+
+      <div class="summary-card present-card">
+        <div class="summary-top">
+          <div class="summary-icon present-icon">✓</div>
+
+          <span> Present </span>
+        </div>
+
+        <strong>
+          {{ attendance.filter((item) => item.status === 'Present').length }}
+        </strong>
+
+        <small> Employees present </small>
+      </div>
+
+      <!-- ABSENT -->
+
+      <div class="summary-card absent-card">
+        <div class="summary-top">
+          <div class="summary-icon absent-icon">!</div>
+
+          <span> Absent </span>
+        </div>
+
+        <strong>
+          {{ attendance.filter((item) => item.status === 'Absent').length }}
+        </strong>
+
+        <small> Employees absent </small>
+      </div>
+
+      <!-- LEAVE -->
+
+      <div class="summary-card leave-card">
+        <div class="summary-top">
+          <div class="summary-icon leave-icon">◷</div>
+
+          <span> Leave </span>
+        </div>
+
+        <strong>
+          {{ attendance.filter((item) => item.status === 'Leave').length }}
+        </strong>
+
+        <small> Employees on leave </small>
+      </div>
+    </div>
+
+    <!-- ===================================== -->
+    <!-- SEARCH / FILTER -->
+    <!-- ===================================== -->
+
+    <div class="filter-card">
+      <!-- SEARCH -->
+
+      <div class="filter-group search-group">
+        <label> Search Employee </label>
+
+        <div class="input-wrapper">
+          <span class="input-icon"> ⌕ </span>
+
+          <input type="text" [(ngModel)]="searchText" placeholder="Search employee..." />
+        </div>
+      </div>
+
+      <!-- DATE -->
+
+      <div class="filter-group date-group">
+        <label> Filter by Date </label>
+
+        <input type="date" [(ngModel)]="selectedDate" />
+      </div>
+
+      <!-- CLEAR -->
+
+      <button class="clear-btn" (click)="clearFilters()">Clear Filters</button>
+    </div>
+
+    <!-- ===================================== -->
+    <!-- ADD / EDIT FORM -->
+    <!-- ===================================== -->
+
+    @if (showForm) {
+      <div class="form-card">
+        <!-- FORM HEADER -->
+
+        <div class="form-header">
+          <div>
+            <span class="form-label"> ATTENDANCE RECORD </span>
+
+            <h3>
+              {{ editingId === null ? 'Mark Attendance' : 'Edit Attendance' }}
+            </h3>
+          </div>
+
+          <button type="button" class="close-form" (click)="cancelForm()" [disabled]="loading">
+            ×
+          </button>
+        </div>
+
+        <form [formGroup]="attendanceForm" (ngSubmit)="saveAttendanceRecord()">
+          <!-- EMPLOYEE + DATE -->
+
+          <div class="form-row">
+            <!-- EMPLOYEE -->
+
+            <div class="form-group">
+              <label> Employee </label>
+
+              <select formControlName="employee">
+                <option value="">Select Employee</option>
+
+                @for (employee of employees; track employee._id) {
+                  <option [value]="employee._id">
+                    {{ employee.name }}
+                  </option>
+                }
+              </select>
+
+              @if (
+                attendanceForm.get('employee')?.touched && attendanceForm.get('employee')?.invalid
+              ) {
+                <small class="error"> Please select an employee. </small>
+              }
+            </div>
+
+            <!-- DATE -->
+
+            <div class="form-group">
+              <label> Date </label>
+
+              <input type="date" formControlName="date" />
+
+              @if (attendanceForm.get('date')?.touched && attendanceForm.get('date')?.invalid) {
+                <small class="error"> Date is required. </small>
+              }
+            </div>
+          </div>
+
+          <!-- STATUS -->
+
+          <div class="form-group">
+            <label> Attendance Status </label>
+
+            <select formControlName="status">
+              <option value="Present">Present</option>
+
+              <option value="Absent">Absent</option>
+
+              <option value="Leave">Leave</option>
+            </select>
+          </div>
+
+          <!-- BUTTONS -->
+
+          <div class="form-buttons">
+            <button type="submit" class="save-btn" [disabled]="loading">
+              @if (loading) {
+                Saving...
+              } @else {
+                {{ editingId === null ? 'Save Attendance' : 'Update Attendance' }}
+              }
+            </button>
+
+            <button type="button" class="cancel-btn" (click)="cancelForm()" [disabled]="loading">
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    }
+
+    <!-- ===================================== -->
+    <!-- ATTENDANCE TABLE -->
+    <!-- ===================================== -->
+
+    <div class="table-container">
+      <!-- TABLE HEADER -->
+
+      <div class="table-header">
+        <div>
+          <h3>Attendance Records</h3>
+
+          <p>
+            {{ filteredAttendance.length }}
+            record(s) found
+          </p>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+
+              <th>Employee</th>
+
+              <th>Date</th>
+
+              <th>Status</th>
+
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (record of filteredAttendance; track record._id) {
+              <tr>
+                <!-- ID -->
+
+                <td>
+                  <span class="record-id"> #{{ record._id }} </span>
+                </td>
+
+                <!-- EMPLOYEE -->
+
+                <td>
+                  <div class="employee-info">
+                    <div class="avatar">
+                      {{ record.employeeName ? record.employeeName.charAt(0).toUpperCase() : '?' }}
+                    </div>
+
+                    <div>
+                      <strong>
+                        {{ record.employeeName }}
+                      </strong>
+
+                      <small> Employee </small>
+                    </div>
+                  </div>
+                </td>
+
+                <!-- DATE -->
+
+                <td>
+                  <span class="date-text">
+                    {{ record.date }}
+                  </span>
+                </td>
+
+                <!-- STATUS -->
+
+                <td>
+                  <span
+                    class="status"
+                    [class.present]="record.status === 'Present'"
+                    [class.absent]="record.status === 'Absent'"
+                    [class.leave]="record.status === 'Leave'"
+                  >
+                    <span class="status-dot"></span>
+
+                    {{ record.status }}
+                  </span>
+                </td>
+
+                <!-- ACTIONS -->
+
+                <td>
+                  <div class="actions">
+                    <button class="edit-btn" (click)="editAttendance(record)">Edit</button>
+
+                    <button class="delete-btn" (click)="deleteAttendance(record._id)">
+                      Delete
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+
+            <!-- NO DATA -->
+
+            @if (filteredAttendance.length === 0) {
+              <tr>
+                <td colspan="5" class="no-data">
+                  <div class="empty-state">
+                    <div class="empty-icon">✓</div>
+
+                    <strong> No attendance records found </strong>
+
+                    <span> Try changing your search or date filter. </span>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>

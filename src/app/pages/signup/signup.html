@@ -1,0 +1,77 @@
+<div class="signup-page">
+  <div class="signup-card">
+    <h1>Employee Management System</h1>
+
+    <h2>Create Account</h2>
+
+    <p class="subtitle">Sign up to access the employee management system</p>
+
+    <form [formGroup]="signupForm" (ngSubmit)="signup()">
+      <!-- NAME -->
+
+      <div class="form-group">
+        <label>Full Name</label>
+
+        <input type="text" formControlName="name" placeholder="Enter your full name" />
+
+        @if (signupForm.get('name')?.touched && signupForm.get('name')?.invalid) {
+          <small> Name is required </small>
+        }
+      </div>
+
+      <!-- EMAIL -->
+
+      <div class="form-group">
+        <label>Email</label>
+
+        <input type="email" formControlName="email" placeholder="Enter your email" />
+
+        @if (signupForm.get('email')?.touched && signupForm.get('email')?.invalid) {
+          <small> Enter a valid email </small>
+        }
+      </div>
+
+      <!-- PASSWORD -->
+
+      <div class="form-group">
+        <label>Password</label>
+
+        <input type="password" formControlName="password" placeholder="Minimum 6 characters" />
+
+        @if (signupForm.get('password')?.touched && signupForm.get('password')?.invalid) {
+          <small> Password must contain at least 6 characters </small>
+        }
+      </div>
+
+      <!-- CONFIRM PASSWORD -->
+
+      <div class="form-group">
+        <label>Confirm Password</label>
+
+        <input
+          type="password"
+          formControlName="confirmPassword"
+          placeholder="Confirm your password"
+        />
+
+        @if (
+          signupForm.get('confirmPassword')?.touched && signupForm.get('confirmPassword')?.invalid
+        ) {
+          <small> Please confirm your password </small>
+        }
+      </div>
+
+      <!-- SIGNUP BUTTON -->
+
+      <button type="submit" class="signup-btn">Create Account</button>
+    </form>
+
+    <!-- LOGIN -->
+
+    <p class="login-text">
+      Already have an account?
+
+      <button type="button" class="login-btn" (click)="goToLogin()">Login</button>
+    </p>
+  </div>
+</div>

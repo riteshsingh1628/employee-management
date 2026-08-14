@@ -9,4 +9,8 @@ import { RouterOutlet } from '@angular/router';
 })
 export class App {
   protected readonly title = signal('employee-management');
+  message = signal('Welcome! Click Get Started to continue.');
+  getStarted(){
+    this.message.set('Great! Let us start managing employees.');
+  }
 }

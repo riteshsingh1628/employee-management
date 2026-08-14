@@ -1,0 +1,289 @@
+<div class="departments-page">
+  <!-- ===================================== -->
+  <!-- HEADER -->
+  <!-- ===================================== -->
+
+  <header class="header">
+    <div class="brand">
+      <div class="brand-icon">EMS</div>
+
+      <div>
+        <h1>Employee Management System</h1>
+        <span>Department Administration</span>
+      </div>
+    </div>
+
+    <button class="back-btn" (click)="goBack()">← Back to Dashboard</button>
+  </header>
+
+  <!-- ===================================== -->
+  <!-- MAIN -->
+  <!-- ===================================== -->
+
+  <main class="content">
+    <!-- ===================================== -->
+    <!-- TITLE -->
+    <!-- ===================================== -->
+
+    <div class="title-section">
+      <div>
+        <div class="page-label">ORGANIZATION MANAGEMENT</div>
+
+        <h2>Departments</h2>
+
+        <p>Manage company departments and their information.</p>
+      </div>
+
+      <button class="add-btn" (click)="openForm()">
+        <span>+</span>
+        Add Department
+      </button>
+    </div>
+
+    <!-- ===================================== -->
+    <!-- SUMMARY -->
+    <!-- ===================================== -->
+
+    <div class="summary">
+      <!-- TOTAL -->
+
+      <div class="summary-card total-card">
+        <div class="summary-top">
+          <div class="summary-icon">#</div>
+
+          <span> Total Departments </span>
+        </div>
+
+        <strong>
+          {{ departments.length }}
+        </strong>
+
+        <small> Departments in organization </small>
+      </div>
+
+      <!-- SEARCH RESULTS -->
+
+      <div class="summary-card result-card">
+        <div class="summary-top">
+          <div class="summary-icon">⌕</div>
+
+          <span> Search Results </span>
+        </div>
+
+        <strong>
+          {{ filteredDepartments.length }}
+        </strong>
+
+        <small> Matching departments </small>
+      </div>
+    </div>
+
+    <!-- ===================================== -->
+    <!-- SEARCH -->
+    <!-- ===================================== -->
+
+    <div class="filter-card">
+      <div class="filter-group">
+        <label> Search Department </label>
+
+        <div class="input-wrapper">
+          <span class="input-icon"> ⌕ </span>
+
+          <input
+            type="text"
+            [(ngModel)]="searchText"
+            placeholder="Search by department name or description..."
+          />
+        </div>
+      </div>
+
+      <button class="clear-btn" (click)="clearSearch()">Clear Search</button>
+    </div>
+
+    <!-- ===================================== -->
+    <!-- ADD / EDIT FORM -->
+    <!-- ===================================== -->
+
+    @if (showForm) {
+      <div class="form-card">
+        <!-- FORM HEADER -->
+
+        <div class="form-header">
+          <div>
+            <span class="form-label"> DEPARTMENT DETAILS </span>
+
+            <h3>
+              {{ editingId === null ? 'Add Department' : 'Edit Department' }}
+            </h3>
+          </div>
+
+          <button type="button" class="close-form" (click)="cancelForm()" [disabled]="loading">
+            ×
+          </button>
+        </div>
+
+        <form [formGroup]="departmentForm" (ngSubmit)="saveDepartment()">
+          <!-- DEPARTMENT NAME -->
+
+          <div class="form-group">
+            <label> Department Name </label>
+
+            <input type="text" formControlName="name" placeholder="e.g. Information Technology" />
+
+            @if (departmentForm.get('name')?.touched && departmentForm.get('name')?.invalid) {
+              <small class="error"> Department name is required. </small>
+            }
+          </div>
+
+          <!-- DESCRIPTION -->
+
+          <div class="form-group">
+            <label> Description </label>
+
+            <textarea
+              formControlName="description"
+              rows="4"
+              placeholder="Enter department description..."
+            ></textarea>
+
+            @if (
+              departmentForm.get('description')?.touched &&
+              departmentForm.get('description')?.invalid
+            ) {
+              <small class="error"> Description is required. </small>
+            }
+          </div>
+
+          <!-- BUTTONS -->
+
+          <div class="form-buttons">
+            <button type="submit" class="save-btn" [disabled]="loading">
+              @if (loading) {
+                Saving...
+              } @else {
+                {{ editingId === null ? 'Add Department' : 'Update Department' }}
+              }
+            </button>
+
+            <button type="button" class="cancel-btn" (click)="cancelForm()" [disabled]="loading">
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    }
+
+    <!-- ===================================== -->
+    <!-- LOADING -->
+    <!-- ===================================== -->
+
+    @if (loading && !showForm) {
+      <div class="loading">
+        <div class="loading-spinner"></div>
+
+        <span> Loading departments... </span>
+      </div>
+    }
+
+    <!-- ===================================== -->
+    <!-- TABLE -->
+    <!-- ===================================== -->
+
+    <div class="table-container">
+      <!-- TABLE HEADER -->
+
+      <div class="table-header">
+        <div>
+          <h3>Department Directory</h3>
+
+          <p>
+            {{ filteredDepartments.length }}
+            department(s) found
+          </p>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+
+              <th>Department</th>
+
+              <th>Description</th>
+
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (department of filteredDepartments; track department._id) {
+              <tr>
+                <!-- ID -->
+
+                <td>
+                  <span class="record-id"> #{{ department._id }} </span>
+                </td>
+
+                <!-- DEPARTMENT -->
+
+                <td>
+                  <div class="department-info">
+                    <div class="department-icon">
+                      {{ department.name.charAt(0).toUpperCase() }}
+                    </div>
+
+                    <div>
+                      <strong>
+                        {{ department.name }}
+                      </strong>
+
+                      <small> Department </small>
+                    </div>
+                  </div>
+                </td>
+
+                <!-- DESCRIPTION -->
+
+                <td>
+                  <span class="description">
+                    {{ department.description }}
+                  </span>
+                </td>
+
+                <!-- ACTIONS -->
+
+                <td>
+                  <div class="actions">
+                    <button class="edit-btn" (click)="editDepartment(department)">Edit</button>
+
+                    <button class="delete-btn" (click)="deleteDepartment(department._id)">
+                      Delete
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+
+            <!-- NO DATA -->
+
+            @if (filteredDepartments.length === 0 && !loading) {
+              <tr>
+                <td colspan="4" class="no-data">
+                  <div class="empty-state">
+                    <div class="empty-icon">#</div>
+
+                    <strong> No departments found </strong>
+
+                    <span> Try changing your search. </span>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
